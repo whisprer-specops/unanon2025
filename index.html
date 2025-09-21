@@ -1,0 +1,76 @@
+<!-- public/index.html - Frontend -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Unanonymity 2025</title>
+  <style> /* Modern CSS for responsive display */ </style>
+</head>
+<body>
+  <h1>Unanonymity 2025: Privacy Audit Tool</h1>
+  <div id="consent">Consent to self-audit? <button onclick="runAudit()">Yes</button></div>
+  <div id="results"></div>
+
+  <script>
+    async function runAudit() {
+      document.getElementById('consent').style.display = 'none';
+      const results = document.getElementById('results');
+
+      // Client-side basics: Navigator & Screen (reduced precision in modern browsers)
+      const hardware = {
+        platform: navigator.platform,
+        userAgent: navigator.userAgent, // Note: Often generalized now
+        languages: navigator.languages,
+        screen: `${screen.width}x${screen.height}x${screen.colorDepth}`,
+        hardwareConcurrency: navigator.hardwareConcurrency // CPU cores hint
+      };
+
+      // Modern Fingerprinting: Canvas (hash unique rendering quirks)
+      function getCanvasFingerprint() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 200; canvas.height = 100;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = 'rgb(255,0,0)'; ctx.fillRect(0, 0, 200, 100);
+        ctx.fillStyle = 'rgb(0,255,0)'; ctx.fillText('Fingerprint Test', 10, 50);
+        return canvas.toDataURL(); // Hash this for uniqueness
+      }
+
+      // Audio Fingerprint: Oscillator quirks
+      async function getAudioFingerprint() {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = audioCtx.createOscillator();
+        oscillator.type = 'sine'; oscillator.frequency.setValueAtTime(1000, audioCtx.currentTime);
+        const analyser = audioCtx.createAnalyser();
+        oscillator.connect(analyser); analyser.connect(audioCtx.destination);
+        oscillator.start(); await new Promise(r => setTimeout(r, 100)); oscillator.stop();
+        const buffer = new Uint8Array(analyser.frequencyBinCount);
+        analyser.getByteFrequencyData(buffer);
+        return buffer.join(','); // Unique per hardware
+      }
+
+      // WebGL Fingerprint
+      function getWebGLFingerprint() {
+        const gl = document.createElement('canvas').getContext('webgl');
+        if (!gl) return 'No WebGL';
+        return gl.getParameter(gl.RENDERER) + '|' + gl.getParameter(gl.VENDOR);
+      }
+
+      // Fetch server-side data
+      const serverData = await (await fetch('/api/data')).json();
+
+      // Compute overall fingerprint hash (use a lib like MurmurHash3 for prod)
+      const fpData = { ...hardware, canvas: getCanvasFingerprint(), audio: await getAudioFingerprint(), webgl: getWebGLFingerprint() };
+      const fpHash = JSON.stringify(fpData); // In prod: hash with crypto.subtle.digest('SHA-256')
+
+      // Display (with entropy estimate - simulate bits of uniqueness)
+      const entropyEstimate = Object.keys(fpData).length * 10; // Rough: Real calc via Shannon entropy
+      results.innerHTML = `
+        <h2>Server-Side Data</h2>
+        <pre>${JSON.stringify(serverData, null, 2)}</pre>
+        <h2>Client-Side Fingerprint</h2>
+        <pre>${JSON.stringify(fpData, null, 2)}</pre>
+        <p>Uniqueness Entropy: ~${entropyEstimate} bits (Test against tools like AmIUnique for real score)</p>
+      `;
+    }
+  </script>
+</body>
+</html>
