@@ -1,0 +1,116 @@
+Unanonymity 2025
+
+Privacy Audit & Browser Fingerprinting Self-Test Tool
+
+Unanonymity 2025 is a refactor of the original Unanonymity concept, updated for today’s hardened browsers and modern security landscape.
+It’s built as a self-audit tool — not for tracking others, but for consensual privacy testing and educational use.
+
+The project simulates real-world fingerprinting and header collection techniques to help you understand how unique your browser/device setup appears, and what information leaks out by default.
+
+✨ Features
+Server-Side (Node.js + Express)
+
+IP detection (with proxy header support)
+
+Hostname (via OS fallback)
+
+User-Agent and Accept-Language collection
+
+TLS version probe (req.socket.getProtocol)
+
+Proxy headers: x-forwarded-for, via
+
+Hardened HTTP response headers with helmet
+
+Client-Side (Vanilla JS)
+
+Navigator basics: platform, userAgent, languages
+
+Screen info: resolution, color depth
+
+CPU core hint (hardwareConcurrency)
+
+Canvas fingerprinting (unique render quirks)
+
+Audio fingerprinting (oscillator + analyser quirks)
+
+WebGL fingerprinting (renderer & vendor)
+
+Rough entropy estimate of uniqueness (in “bits”)
+
+Consent gate before data collection
+
+🚀 Quickstart
+
+Clone the repo:
+
+git clone https://github.com/youruser/unanonymity2025.git
+cd unanonymity2025
+
+
+Install dependencies:
+
+npm install
+
+
+Run the server:
+
+node server.js
+
+
+Open your browser and visit:
+
+http://localhost:3000
+
+
+Click Yes at the consent prompt to run the audit.
+
+📂 Project Structure
+.
+├── public/
+│   └── index.html        # Frontend UI + client-side fingerprinting
+├── server.js             # Express backend (server-side data collection)
+├── unanon2025.md         # Background notes, design rationale, history
+├── package.json          # Dependencies & scripts
+
+⚖️ Ethical Use
+
+This project is intended only for self-testing, labs, and educational purposes.
+
+Do not deploy as a tracking system without explicit informed consent.
+
+It aligns with OWASP methodologies and W3C privacy guidance.
+
+If your use case veers into surveillance or unauthorized collection, don’t use this tool.
+
+🔮 Roadmap / Possible Extensions
+
+Replace JSON.stringify with SHA-256 hashing via crypto.subtle.digest
+
+Add timezone & locale collection (Intl API)
+
+Optional WebRTC local IP probe (with explicit user consent)
+
+Entropy scoring via real Shannon entropy rather than static estimate
+
+Integration with anti-fingerprinting mitigations (e.g., Firefox’s resistFingerprinting)
+
+Docker container for sandboxed deployment
+
+🛠 Tech Stack
+
+Backend: Node.js + Express + Helmet
+
+Frontend: HTML + vanilla JS (async/await, canvas, audio, WebGL APIs)
+
+📚 References
+
+EFF: Cover Your Tracks
+
+AmIUnique.org
+
+OWASP Fingerprinting Guide
+
+📜 License
+
+MIT License — free to use, adapt, and share with proper attribution.
